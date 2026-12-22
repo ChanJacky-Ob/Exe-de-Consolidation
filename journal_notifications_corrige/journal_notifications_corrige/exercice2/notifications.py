@@ -23,16 +23,21 @@ class NotificationConsole(Notification):
         print(f"[Console] {destinataire} → {message}")
 
 
-def creer_notification(canal: str) -> Notification:
-    # Les parenthèses créent une INSTANCE du produit concret.
-    if canal == "console":
-        return NotificationConsole()
-    if canal == "courriel":
-        return NotificationCourriel()
-    if canal == "sms":
-        return NotificationSMS()
+# Les valeurs sont des références aux classes
+NOTIFICATIONS = {
+    "console": NotificationConsole,
+    "courriel": NotificationCourriel,
+    "sms": NotificationSMS
+}
 
-    # Un canal inconnu n'est pas une notification : lever une exception.
-    raise ValueError(
-        f'Canal inconnu : "{canal}". Canaux disponibles : console, courriel, sms.'
-    )
+
+def creer_notification(canal: str) -> Notification:
+
+    if canal not in NOTIFICATIONS:
+        raise ValueError(
+            f'Canal inconnu : "{canal}". '
+            f'Canaux disponibles : {", ".join(NOTIFICATIONS)}.'
+        )
+
+    # Récupérer la classe et créer une instance
+    return NOTIFICATIONS[canal]()
